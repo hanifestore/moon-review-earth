@@ -3,7 +3,7 @@
 // reviewing Earth after watching it for four billion years.
 // The line is a fixed string: the entry is the line itself, so the
 // program is deterministic by construction — same output every run.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
@@ -18,3 +18,10 @@ if (LINE.includes("\n")) {
 }
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
+// Read-back verification: the file on disk must be byte-identical to the
+// line, so a partial write or encoding surprise fails loudly instead of
+// submitting a corrupted entry.
+const written = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (written !== LINE) {
+  throw new Error("entry.txt does not match the line (read-back check failed)");
+}
